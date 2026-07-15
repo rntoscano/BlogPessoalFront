@@ -6,12 +6,13 @@ import { AuthContext } from "../../contexts/AuthContext"
 function Navbar() {
   const navigate = useNavigate()
 
-  const { handleLogout } = useContext(AuthContext)
+  const { handleLogout } =
+    useContext(AuthContext)
 
   function logout() {
     handleLogout()
 
-    alert("O Usuário foi desconectado com sucesso!")
+    alert("O usuário foi desconectado com sucesso!")
 
     navigate("/")
   }
@@ -21,13 +22,18 @@ function Navbar() {
       <div className="container mx-8 flex justify-between text-lg">
         <Link
           to="/home"
-          className="text-2xl font-bold"
+          className="text-2xl font-bold hover:underline"
         >
           Blog Pessoal
         </Link>
 
         <div className="flex gap-4">
-          <span>Postagens</span>
+          <Link
+            to="/postagens"
+            className="hover:underline"
+          >
+            Postagens
+          </Link>
 
           <Link
             to="/temas"
@@ -45,13 +51,13 @@ function Navbar() {
 
           <span>Perfil</span>
 
-          <Link
-            to=""
+          <button
+            type="button"
             onClick={logout}
-            className="hover:underline"
+            className="cursor-pointer hover:underline"
           >
             Sair
-          </Link>
+          </button>
         </div>
       </div>
     </div>
