@@ -1,5 +1,11 @@
-import { useContext } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import {
+  useContext,
+  type ReactNode,
+} from "react"
+import {
+  Link,
+  useNavigate,
+} from "react-router-dom"
 
 import { AuthContext } from "../../contexts/AuthContext"
 import { ToastAlerta } from "../../utils/ToastAlerta"
@@ -7,64 +13,78 @@ import { ToastAlerta } from "../../utils/ToastAlerta"
 function Navbar() {
   const navigate = useNavigate()
 
-  const { handleLogout } = useContext(AuthContext)
+  const {
+    usuario,
+    handleLogout,
+  } = useContext(AuthContext)
 
   function logout() {
     handleLogout()
 
     ToastAlerta(
-      "O Usuário foi desconectado com sucesso!",
+      "O usuário foi desconectado com sucesso!",
       "info",
     )
 
     navigate("/")
   }
 
-  return (
-    <div className="flex w-full justify-center bg-indigo-900 py-4 text-white">
-      <div className="container mx-8 flex justify-between text-lg">
-        <Link
-          to="/home"
-          className="text-2xl font-bold hover:underline"
-        >
-          Blog Pessoal
-        </Link>
+  let component: ReactNode = null
 
-        <div className="flex gap-4">
+  if (usuario.token !== "") {
+    component = (
+      <div className="flex w-full justify-center bg-indigo-900 py-4 text-white">
+        <div className="container mx-8 flex justify-between text-lg">
           <Link
-            to="/postagens"
-            className="hover:underline"
+            to="/home"
+            className="text-2xl font-bold hover:underline"
           >
-            Postagens
+            Blog Pessoal
           </Link>
 
-          <Link
-            to="/temas"
-            className="hover:underline"
-          >
-            Temas
-          </Link>
+          <div className="flex gap-4">
+            <Link
+              to="/postagens"
+              className="hover:underline"
+            >
+              Postagens
+            </Link>
 
-          <Link
-            to="/cadastrartema"
-            className="hover:underline"
-          >
-            Cadastrar tema
-          </Link>
+            <Link
+              to="/temas"
+              className="hover:underline"
+            >
+              Temas
+            </Link>
 
-          <span>Perfil</span>
+            <Link
+              to="/cadastrartema"
+              className="hover:underline"
+            >
+              Cadastrar tema
+            </Link>
 
-          <button
-            type="button"
-            onClick={logout}
-            className="cursor-pointer hover:underline"
-          >
-            Sair
-          </button>
+            <Link
+              to="/perfil"
+              className="hover:underline"
+            >
+              Perfil
+            </Link>
+
+            <button
+              type="button"
+              onClick={logout}
+              className="cursor-pointer hover:underline"
+            >
+              Sair
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  )
+    )
+  }
+
+  return <>{component}</>
 }
 
 export default Navbar
