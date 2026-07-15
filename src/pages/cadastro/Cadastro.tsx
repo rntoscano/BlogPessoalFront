@@ -1,22 +1,114 @@
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react"
+import { useNavigate } from "react-router-dom"
+import { ClipLoader } from "react-spinners"
+
+import type Usuario from "../../models/Usuario"
+import { cadastrarUsuario } from "../../services/Service"
+
 function Cadastro() {
+  const navigate = useNavigate()
+
+  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [confirmarSenha, setConfirmarSenha] = useState<string>("")
+
+  const [usuario, setUsuario] = useState<Usuario>({
+    id: 0,
+    nome: "",
+    usuario: "",
+    senha: "",
+    foto: "",
+    postagem: null,
+  })
+
+  useEffect(() => {
+    if (usuario.id !== 0) {
+      retornar()
+    }
+  }, [usuario])
+
+  function retornar() {
+    navigate("/")
+  }
+
+  function atualizarEstado(evento: ChangeEvent<HTMLInputElement>) {
+    setUsuario({
+      ...usuario,
+      [evento.target.name]: evento.target.value,
+    })
+  }
+
+  function handleConfirmarSenha(
+    evento: ChangeEvent<HTMLInputElement>,
+  ) {
+    setConfirmarSenha(evento.target.value)
+  }
+
+  async function cadastrarNovoUsuario(
+    evento: FormEvent<HTMLFormElement>,
+  ) {
+    evento.preventDefault()
+
+    if (
+      usuario.senha === confirmarSenha &&
+      usuario.senha.length >= 8
+    ) {
+      setIsLoading(true)
+
+      try {
+        await cadastrarUsuario(
+          "/usuarios/cadastrar",
+          usuario,
+          setUsuario,
+        )
+
+        alert("Usuário cadastrado com sucesso!")
+      } catch (erro) {
+        console.error(erro)
+        alert("Erro ao cadastrar o usuário!")
+      }
+    } else {
+      alert(
+        "As senhas estão diferentes ou possuem menos de 8 caracteres!",
+      )
+
+      setUsuario({
+        ...usuario,
+        senha: "",
+      })
+
+      setConfirmarSenha("")
+    }
+
+    setIsLoading(false)
+  }
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 min-h-screen">
+    <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
       <div
         className="
-          hidden lg:block
+          hidden
           bg-[url('https://i.imgur.com/ZZFAmzo.jpg')]
-          bg-no-repeat
           bg-cover
           bg-center
+          bg-no-repeat
+          lg:block
         "
       ></div>
 
-      <div className="flex flex-col justify-center items-center gap-8 py-8">
-        <h2 className="text-slate-900 text-5xl font-bold">
+      <div className="flex flex-col items-center justify-center gap-8 py-8">
+        <h2 className="text-5xl font-bold text-slate-900">
           Cadastrar
         </h2>
 
-        <form className="flex flex-col gap-3 w-2/3">
+        <form
+          className="flex w-2/3 flex-col gap-3"
+          onSubmit={cadastrarNovoUsuario}
+        >
           <div className="flex flex-col">
             <label htmlFor="nome" className="text-lg">
               Nome
@@ -27,7 +119,10 @@ function Cadastro() {
               id="nome"
               name="nome"
               placeholder="Nome"
-              className="border-2 border-slate-700 rounded p-2"
+              className="rounded border-2 border-slate-700 p-2"
+              value={usuario.nome}
+              onChange={atualizarEstado}
+              required
             />
           </div>
 
@@ -40,8 +135,11 @@ function Cadastro() {
               type="email"
               id="usuario"
               name="usuario"
-              placeholder="Usuário"
-              className="border-2 border-slate-700 rounded p-2"
+              placeholder="E-mail"
+              className="rounded border-2 border-slate-700 p-2"
+              value={usuario.usuario}
+              onChange={atualizarEstado}
+              required
             />
           </div>
 
@@ -55,7 +153,9 @@ function Cadastro() {
               id="foto"
               name="foto"
               placeholder="Link da foto"
-              className="border-2 border-slate-700 rounded p-2"
+              className="rounded border-2 border-slate-700 p-2"
+              value={usuario.foto}
+              onChange={atualizarEstado}
             />
           </div>
 
@@ -69,7 +169,10 @@ function Cadastro() {
               id="senha"
               name="senha"
               placeholder="Senha"
-              className="border-2 border-slate-700 rounded p-2"
+              className="rounded border-2 border-slate-700 p-2"
+              value={usuario.senha}
+              onChange={atualizarEstado}
+              required
             />
           </div>
 
@@ -83,20 +186,24 @@ function Cadastro() {
               id="confirmarSenha"
               name="confirmarSenha"
               placeholder="Confirmar senha"
-              className="border-2 border-slate-700 rounded p-2"
+              className="rounded border-2 border-slate-700 p-2"
+              value={confirmarSenha}
+              onChange={handleConfirmarSenha}
+              required
             />
           </div>
 
-          <div className="flex gap-3 mt-4">
+          <div className="mt-4 flex gap-3">
             <button
-              type="button"
+              type="reset"
+              onClick={retornar}
               className="
-                rounded
-                text-white
-                bg-red-400
-                hover:bg-red-700
                 w-1/2
+                rounded
+                bg-red-400
                 py-2
+                text-white
+                hover:bg-red-700
               "
             >
               Cancelar
@@ -104,16 +211,26 @@ function Cadastro() {
 
             <button
               type="submit"
+              disabled={isLoading}
               className="
-                rounded
-                text-white
-                bg-indigo-400
-                hover:bg-indigo-900
+                flex
                 w-1/2
+                items-center
+                justify-center
+                rounded
+                bg-indigo-400
                 py-2
+                text-white
+                hover:bg-indigo-900
+                disabled:cursor-not-allowed
+                disabled:opacity-70
               "
             >
-              Cadastrar
+              {isLoading ? (
+                <ClipLoader color="#ffffff" size={24} />
+              ) : (
+                "Cadastrar"
+              )}
             </button>
           </div>
         </form>
