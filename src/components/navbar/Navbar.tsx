@@ -11,33 +11,44 @@ function Navbar() {
   function logout() {
     handleLogout()
 
-    alert("O usuário foi desconectado com sucesso!")
+    alert("O Usuário foi desconectado com sucesso!")
 
     navigate("/")
   }
 
   return (
     <div className="flex w-full justify-center bg-indigo-900 py-4 text-white">
-      <div className="container flex justify-between text-lg">
-        <div className="mx-8">
+      <div className="container mx-8 flex justify-between text-lg">
+        <Link
+          to="/home"
+          className="text-2xl font-bold"
+        >
+          Blog Pessoal
+        </Link>
+
+        <div className="flex gap-4">
+          <span>Postagens</span>
+
           <Link
-            to="/home"
-            className="text-2xl font-bold hover:underline"
+            to="/temas"
+            className="hover:underline"
           >
-            Blog Pessoal
+            Temas
           </Link>
-        </div>
-
-        <div className="mx-8 flex gap-4">
-          <p>Postagens</p>
-          <p>Temas</p>
-          <p>Cadastrar tema</p>
-          <p>Perfil</p>
 
           <Link
-            to="/"
+            to="/cadastrartema"
+            className="hover:underline"
+          >
+            Cadastrar tema
+          </Link>
+
+          <span>Perfil</span>
+
+          <Link
+            to=""
             onClick={logout}
-            className="cursor-pointer hover:underline"
+            className="hover:underline"
           >
             Sair
           </Link>
