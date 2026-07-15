@@ -9,6 +9,7 @@ import { ClipLoader } from "react-spinners"
 
 import type Usuario from "../../models/Usuario"
 import { cadastrarUsuario } from "../../services/Service"
+import { ToastAlerta } from "../../utils/ToastAlerta"
 
 function Cadastro() {
   const navigate = useNavigate()
@@ -24,12 +25,6 @@ function Cadastro() {
     foto: "",
     postagem: null,
   })
-
-  useEffect(() => {
-    if (usuario.id !== 0) {
-      retornar()
-    }
-  }, [usuario])
 
   function retornar() {
     navigate("/")
@@ -53,27 +48,22 @@ function Cadastro() {
   ) {
     evento.preventDefault()
 
-    if (
-      usuario.senha === confirmarSenha &&
-      usuario.senha.length >= 8
-    ) {
-      setIsLoading(true)
+    if (usuario.senha !== confirmarSenha) {
+      ToastAlerta("As senhas não coincidem!", "erro")
 
-      try {
-        await cadastrarUsuario(
-          "/usuarios/cadastrar",
-          usuario,
-          setUsuario,
-        )
+      setUsuario({
+        ...usuario,
+        senha: "",
+      })
 
-        alert("Usuário cadastrado com sucesso!")
-      } catch (erro) {
-        console.error(erro)
-        alert("Erro ao cadastrar o usuário!")
-      }
-    } else {
-      alert(
-        "As senhas estão diferentes ou possuem menos de 8 caracteres!",
+      setConfirmarSenha("")
+      return
+    }
+
+    if (usuario.senha.length < 8) {
+      ToastAlerta(
+        "A senha precisa ter no mínimo 8 caracteres!",
+        "erro",
       )
 
       setUsuario({
@@ -82,10 +72,39 @@ function Cadastro() {
       })
 
       setConfirmarSenha("")
+      return
     }
 
-    setIsLoading(false)
+    setIsLoading(true)
+
+    try {
+      await cadastrarUsuario(
+        "/usuarios/cadastrar",
+        usuario,
+        setUsuario,
+      )
+
+      ToastAlerta(
+        "Usuário cadastrado com sucesso!",
+        "sucesso",
+      )
+    } catch (erro) {
+      console.error(erro)
+
+      ToastAlerta(
+        "Erro ao cadastrar o usuário! Verifique se o e-mail já está cadastrado.",
+        "erro",
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
+
+  useEffect(() => {
+    if (usuario.id !== 0) {
+      retornar()
+    }
+  }, [usuario.id])
 
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-2">
@@ -98,7 +117,7 @@ function Cadastro() {
           bg-no-repeat
           lg:block
         "
-      ></div>
+      />
 
       <div className="flex flex-col items-center justify-center gap-8 py-8">
         <h2 className="text-5xl font-bold text-slate-900">
@@ -149,7 +168,7 @@ function Cadastro() {
             </label>
 
             <input
-              type="text"
+              type="url"
               id="foto"
               name="foto"
               placeholder="Link da foto"
@@ -172,6 +191,7 @@ function Cadastro() {
               className="rounded border-2 border-slate-700 p-2"
               value={usuario.senha}
               onChange={atualizarEstado}
+              minLength={8}
               required
             />
           </div>
@@ -189,14 +209,16 @@ function Cadastro() {
               className="rounded border-2 border-slate-700 p-2"
               value={confirmarSenha}
               onChange={handleConfirmarSenha}
+              minLength={8}
               required
             />
           </div>
 
           <div className="mt-4 flex gap-3">
             <button
-              type="reset"
+              type="button"
               onClick={retornar}
+              disabled={isLoading}
               className="
                 w-1/2
                 rounded
@@ -204,6 +226,8 @@ function Cadastro() {
                 py-2
                 text-white
                 hover:bg-red-700
+                disabled:cursor-not-allowed
+                disabled:opacity-50
               "
             >
               Cancelar
@@ -223,7 +247,7 @@ function Cadastro() {
                 text-white
                 hover:bg-indigo-900
                 disabled:cursor-not-allowed
-                disabled:opacity-70
+                disabled:opacity-50
               "
             >
               {isLoading ? (

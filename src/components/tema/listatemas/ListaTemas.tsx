@@ -9,6 +9,7 @@ import { SyncLoader } from "react-spinners"
 import { AuthContext } from "../../../contexts/AuthContext"
 import type Tema from "../../../models/Tema"
 import { buscar } from "../../../services/Service"
+import { ToastAlerta } from "../../../utils/ToastAlerta"
 import CardTema from "../cardtema/CardTema"
 
 function ListaTemas() {
@@ -20,17 +21,6 @@ function ListaTemas() {
   const { usuario, handleLogout } = useContext(AuthContext)
 
   const token = usuario.token
-
-  useEffect(() => {
-    if (token === "") {
-      alert("Você precisa estar logado!")
-      navigate("/")
-    }
-  }, [token, navigate])
-
-  useEffect(() => {
-    buscarTemas()
-  }, [temas.length])
 
   async function buscarTemas() {
     setIsLoading(true)
@@ -49,23 +39,40 @@ function ListaTemas() {
       console.error(erro)
 
       if (String(erro).includes("401")) {
+        ToastAlerta("Sua sessão expirou!", "info")
         handleLogout()
         navigate("/")
+      } else {
+        ToastAlerta(
+          "Erro ao carregar os temas!",
+          "erro",
+        )
       }
     } finally {
       setIsLoading(false)
     }
   }
 
+  useEffect(() => {
+    if (token === "") {
+      ToastAlerta(
+        "Você precisa estar logado!",
+        "info",
+      )
+
+      navigate("/")
+      return
+    }
+
+    buscarTemas()
+  }, [token])
+
   return (
     <div className="my-4 flex w-full justify-center">
       <div className="container flex flex-col">
         {isLoading && (
           <div className="my-8 flex justify-center">
-            <SyncLoader
-              color="#312e81"
-              size={32}
-            />
+            <SyncLoader color="#312e81" size={32} />
           </div>
         )}
 
@@ -75,14 +82,16 @@ function ListaTemas() {
           </span>
         )}
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {temas.map((tema) => (
-            <CardTema
-              key={tema.id}
-              tema={tema}
-            />
-          ))}
-        </div>
+        {!isLoading && temas.length > 0 && (
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {temas.map((tema) => (
+              <CardTema
+                key={tema.id}
+                tema={tema}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )

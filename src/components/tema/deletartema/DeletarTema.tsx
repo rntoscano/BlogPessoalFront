@@ -15,10 +15,10 @@ import {
   buscar,
   deletar,
 } from "../../../services/Service"
+import { ToastAlerta } from "../../../utils/ToastAlerta"
 
 function DeletarTema() {
   const navigate = useNavigate()
-
   const { id } = useParams<{ id: string }>()
 
   const { usuario, handleLogout } =
@@ -26,7 +26,12 @@ function DeletarTema() {
 
   const token = usuario.token
 
-  const [tema, setTema] = useState<Tema>({} as Tema)
+  const [tema, setTema] = useState<Tema>({
+    id: 0,
+    descricao: "",
+    postagem: null,
+  })
+
   const [isLoading, setIsLoading] =
     useState<boolean>(false)
 
@@ -34,10 +39,10 @@ function DeletarTema() {
     navigate("/temas")
   }
 
-  async function buscarPorId(id: string) {
+  async function buscarPorId(temaId: string) {
     try {
       await buscar(
-        `/temas/${id}`,
+        `/temas/${temaId}`,
         setTema,
         {
           headers: {
@@ -49,12 +54,15 @@ function DeletarTema() {
       console.error(erro)
 
       if (String(erro).includes("401")) {
-        alert("Sua sessão expirou!")
-
+        ToastAlerta("Sua sessão expirou!", "info")
         handleLogout()
         navigate("/")
       } else {
-        alert("Não foi possível encontrar o tema.")
+        ToastAlerta(
+          "Não foi possível encontrar o tema!",
+          "erro",
+        )
+
         retornar()
       }
     }
@@ -62,7 +70,7 @@ function DeletarTema() {
 
   async function deletarTema() {
     if (id === undefined) {
-      alert("Tema inválido.")
+      ToastAlerta("Tema inválido!", "erro")
       retornar()
       return
     }
@@ -79,18 +87,24 @@ function DeletarTema() {
         },
       )
 
-      alert("Tema deletado com sucesso!")
+      ToastAlerta(
+        "Tema deletado com sucesso!",
+        "sucesso",
+      )
+
       retornar()
     } catch (erro) {
       console.error(erro)
 
       if (String(erro).includes("401")) {
-        alert("Sua sessão expirou!")
-
+        ToastAlerta("Sua sessão expirou!", "info")
         handleLogout()
         navigate("/")
       } else {
-        alert("Erro ao deletar o tema!")
+        ToastAlerta(
+          "Erro ao deletar o tema!",
+          "erro",
+        )
       }
     } finally {
       setIsLoading(false)
@@ -99,7 +113,10 @@ function DeletarTema() {
 
   useEffect(() => {
     if (token === "") {
-      alert("Você precisa estar logado!")
+      ToastAlerta(
+        "Você precisa estar logado!",
+        "info",
+      )
 
       navigate("/")
     }
@@ -135,7 +152,15 @@ function DeletarTema() {
             type="button"
             onClick={retornar}
             disabled={isLoading}
-            className="w-full bg-red-400 py-2 text-slate-100 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
+            className="
+              w-full
+              bg-red-400
+              py-2
+              text-slate-100
+              hover:bg-red-700
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+            "
           >
             Não
           </button>
@@ -144,13 +169,21 @@ function DeletarTema() {
             type="button"
             onClick={deletarTema}
             disabled={isLoading}
-            className="flex w-full items-center justify-center bg-indigo-400 py-2 text-slate-100 hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-70"
+            className="
+              flex
+              w-full
+              items-center
+              justify-center
+              bg-indigo-400
+              py-2
+              text-slate-100
+              hover:bg-indigo-800
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+            "
           >
             {isLoading ? (
-              <ClipLoader
-                color="#ffffff"
-                size={24}
-              />
+              <ClipLoader color="#ffffff" size={24} />
             ) : (
               "Sim"
             )}

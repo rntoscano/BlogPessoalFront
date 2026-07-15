@@ -18,23 +18,34 @@ import {
   buscar,
   cadastrar,
 } from "../../../services/Service"
+import { ToastAlerta } from "../../../utils/ToastAlerta"
 
 function FormTema() {
   const navigate = useNavigate()
+  const { id } = useParams<{ id: string }>()
 
-  const [tema, setTema] = useState<Tema>({} as Tema)
-  const [isLoading, setIsLoading] = useState<boolean>(false)
-
-  const { usuario, handleLogout } = useContext(AuthContext)
+  const { usuario, handleLogout } =
+    useContext(AuthContext)
 
   const token = usuario.token
 
-  const { id } = useParams<{ id: string }>()
+  const [tema, setTema] = useState<Tema>({
+    id: 0,
+    descricao: "",
+    postagem: null,
+  })
 
-  async function buscarPorId(id: string) {
+  const [isLoading, setIsLoading] =
+    useState<boolean>(false)
+
+  function retornar() {
+    navigate("/temas")
+  }
+
+  async function buscarPorId(temaId: string) {
     try {
       await buscar(
-        `/temas/${id}`,
+        `/temas/${temaId}`,
         setTema,
         {
           headers: {
@@ -46,24 +57,19 @@ function FormTema() {
       console.error(erro)
 
       if (String(erro).includes("401")) {
+        ToastAlerta("Sua sessão expirou!", "info")
         handleLogout()
         navigate("/")
+      } else {
+        ToastAlerta(
+          "Não foi possível encontrar o tema!",
+          "erro",
+        )
+
+        retornar()
       }
     }
   }
-
-  useEffect(() => {
-    if (token === "") {
-      alert("Você precisa estar logado!")
-      navigate("/")
-    }
-  }, [token, navigate])
-
-  useEffect(() => {
-    if (id !== undefined) {
-      buscarPorId(id)
-    }
-  }, [id])
 
   function atualizarEstado(
     evento: ChangeEvent<HTMLInputElement>,
@@ -74,19 +80,14 @@ function FormTema() {
     })
   }
 
-  function retornar() {
-    navigate("/temas")
-  }
-
   async function gerarNovoTema(
     evento: FormEvent<HTMLFormElement>,
   ) {
     evento.preventDefault()
-
     setIsLoading(true)
 
-    if (id !== undefined) {
-      try {
+    try {
+      if (id !== undefined) {
         await atualizar(
           "/temas",
           tema,
@@ -98,19 +99,11 @@ function FormTema() {
           },
         )
 
-        alert("Tema atualizado com sucesso!")
-      } catch (erro) {
-        console.error(erro)
-
-        if (String(erro).includes("401")) {
-          handleLogout()
-          navigate("/")
-        } else {
-          alert("Erro ao atualizar o Tema!")
-        }
-      }
-    } else {
-      try {
+        ToastAlerta(
+          "Tema atualizado com sucesso!",
+          "sucesso",
+        )
+      } else {
         await cadastrar(
           "/temas",
           tema,
@@ -122,22 +115,49 @@ function FormTema() {
           },
         )
 
-        alert("Tema cadastrado com sucesso!")
-      } catch (erro) {
-        console.error(erro)
-
-        if (String(erro).includes("401")) {
-          handleLogout()
-          navigate("/")
-        } else {
-          alert("Erro ao cadastrar o Tema!")
-        }
+        ToastAlerta(
+          "Tema cadastrado com sucesso!",
+          "sucesso",
+        )
       }
-    }
 
-    setIsLoading(false)
-    retornar()
+      retornar()
+    } catch (erro) {
+      console.error(erro)
+
+      if (String(erro).includes("401")) {
+        ToastAlerta("Sua sessão expirou!", "info")
+        handleLogout()
+        navigate("/")
+      } else {
+        ToastAlerta(
+          id !== undefined
+            ? "Erro ao atualizar o tema!"
+            : "Erro ao cadastrar o tema!",
+          "erro",
+        )
+      }
+    } finally {
+      setIsLoading(false)
+    }
   }
+
+  useEffect(() => {
+    if (token === "") {
+      ToastAlerta(
+        "Você precisa estar logado!",
+        "info",
+      )
+
+      navigate("/")
+    }
+  }, [token, navigate])
+
+  useEffect(() => {
+    if (id !== undefined && token !== "") {
+      buscarPorId(id)
+    }
+  }, [id, token])
 
   return (
     <div className="container mx-auto flex flex-col items-center">
@@ -162,7 +182,7 @@ function FormTema() {
             name="descricao"
             placeholder="Descrição"
             className="rounded border-2 border-slate-700 p-2"
-            value={tema.descricao || ""}
+            value={tema.descricao}
             onChange={atualizarEstado}
             required
           />
@@ -182,14 +202,11 @@ function FormTema() {
             text-white
             hover:bg-indigo-800
             disabled:cursor-not-allowed
-            disabled:opacity-70
+            disabled:opacity-50
           "
         >
           {isLoading ? (
-            <ClipLoader
-              color="#ffffff"
-              size={24}
-            />
+            <ClipLoader color="#ffffff" size={24} />
           ) : id === undefined ? (
             "Cadastrar"
           ) : (

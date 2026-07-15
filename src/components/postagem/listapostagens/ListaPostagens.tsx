@@ -9,21 +9,22 @@ import { SyncLoader } from "react-spinners"
 import { AuthContext } from "../../../contexts/AuthContext"
 import type Postagem from "../../../models/Postagem"
 import { buscar } from "../../../services/Service"
+import { ToastAlerta } from "../../../utils/ToastAlerta"
 import CardPostagem from "../cardpostagem/CardPostagem"
 
 function ListaPostagens() {
   const navigate = useNavigate()
+
+  const { usuario, handleLogout } =
+    useContext(AuthContext)
+
+  const token = usuario.token
 
   const [isLoading, setIsLoading] =
     useState<boolean>(false)
 
   const [postagens, setPostagens] =
     useState<Postagem[]>([])
-
-  const { usuario, handleLogout } =
-    useContext(AuthContext)
-
-  const token = usuario.token
 
   async function buscarPostagens() {
     setIsLoading(true)
@@ -42,12 +43,14 @@ function ListaPostagens() {
       console.error(erro)
 
       if (String(erro).includes("401")) {
-        alert("Sua sessão expirou!")
-
+        ToastAlerta("Sua sessão expirou!", "info")
         handleLogout()
         navigate("/")
       } else {
-        alert("Erro ao carregar as postagens.")
+        ToastAlerta(
+          "Erro ao carregar as postagens!",
+          "erro",
+        )
       }
     } finally {
       setIsLoading(false)
@@ -56,7 +59,11 @@ function ListaPostagens() {
 
   useEffect(() => {
     if (token === "") {
-      alert("Você precisa estar logado!")
+      ToastAlerta(
+        "Você precisa estar logado!",
+        "info",
+      )
+
       navigate("/")
       return
     }
@@ -69,10 +76,7 @@ function ListaPostagens() {
       <div className="container mx-2 flex flex-col">
         {isLoading && (
           <div className="my-8 flex justify-center">
-            <SyncLoader
-              color="#312e81"
-              size={24}
-            />
+            <SyncLoader color="#312e81" size={24} />
           </div>
         )}
 
@@ -82,7 +86,7 @@ function ListaPostagens() {
           </span>
         )}
 
-        {!isLoading && (
+        {!isLoading && postagens.length > 0 && (
           <div className="container mx-auto my-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {postagens.map((postagem) => (
               <CardPostagem

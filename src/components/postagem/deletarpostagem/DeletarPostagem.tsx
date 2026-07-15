@@ -15,10 +15,10 @@ import {
   buscar,
   deletar,
 } from "../../../services/Service"
+import { ToastAlerta } from "../../../utils/ToastAlerta"
 
 function DeletarPostagem() {
   const navigate = useNavigate()
-
   const { id } = useParams<{ id: string }>()
 
   const { usuario, handleLogout } =
@@ -30,7 +30,14 @@ function DeletarPostagem() {
     useState<boolean>(false)
 
   const [postagem, setPostagem] =
-    useState<Postagem>({} as Postagem)
+    useState<Postagem>({
+      id: 0,
+      titulo: "",
+      texto: "",
+      data: "",
+      tema: null,
+      usuario: null,
+    })
 
   function retornar() {
     navigate("/postagens")
@@ -53,12 +60,15 @@ function DeletarPostagem() {
       console.error(erro)
 
       if (String(erro).includes("401")) {
-        alert("Sua sessão expirou!")
-
+        ToastAlerta("Sua sessão expirou!", "info")
         handleLogout()
         navigate("/")
       } else {
-        alert("Não foi possível encontrar a postagem.")
+        ToastAlerta(
+          "Não foi possível encontrar a postagem!",
+          "erro",
+        )
+
         retornar()
       }
     }
@@ -66,7 +76,7 @@ function DeletarPostagem() {
 
   async function deletarPostagem() {
     if (id === undefined) {
-      alert("Postagem inválida.")
+      ToastAlerta("Postagem inválida!", "erro")
       retornar()
       return
     }
@@ -83,18 +93,24 @@ function DeletarPostagem() {
         },
       )
 
-      alert("Postagem apagada com sucesso!")
+      ToastAlerta(
+        "Postagem apagada com sucesso!",
+        "sucesso",
+      )
+
       retornar()
     } catch (erro) {
       console.error(erro)
 
       if (String(erro).includes("401")) {
-        alert("Sua sessão expirou!")
-
+        ToastAlerta("Sua sessão expirou!", "info")
         handleLogout()
         navigate("/")
       } else {
-        alert("Erro ao deletar a postagem.")
+        ToastAlerta(
+          "Erro ao deletar a postagem!",
+          "erro",
+        )
       }
     } finally {
       setIsLoading(false)
@@ -103,12 +119,17 @@ function DeletarPostagem() {
 
   useEffect(() => {
     if (token === "") {
-      alert("Você precisa estar logado!")
-      navigate("/")
-      return
-    }
+      ToastAlerta(
+        "Você precisa estar logado!",
+        "info",
+      )
 
-    if (id !== undefined) {
+      navigate("/")
+    }
+  }, [token, navigate])
+
+  useEffect(() => {
+    if (id !== undefined && token !== "") {
       buscarPorId(id)
     }
   }, [id, token])
@@ -143,7 +164,15 @@ function DeletarPostagem() {
             type="button"
             onClick={retornar}
             disabled={isLoading}
-            className="w-full bg-red-400 py-2 text-slate-100 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="
+              w-full
+              bg-red-400
+              py-2
+              text-slate-100
+              hover:bg-red-700
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+            "
           >
             Não
           </button>
@@ -152,13 +181,21 @@ function DeletarPostagem() {
             type="button"
             onClick={deletarPostagem}
             disabled={isLoading}
-            className="flex w-full items-center justify-center bg-indigo-400 py-2 text-slate-100 hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="
+              flex
+              w-full
+              items-center
+              justify-center
+              bg-indigo-400
+              py-2
+              text-slate-100
+              hover:bg-indigo-800
+              disabled:cursor-not-allowed
+              disabled:opacity-50
+            "
           >
             {isLoading ? (
-              <ClipLoader
-                color="#ffffff"
-                size={24}
-              />
+              <ClipLoader color="#ffffff" size={24} />
             ) : (
               "Sim"
             )}

@@ -6,6 +6,7 @@ import {
 
 import type UsuarioLogin from "../models/UsuarioLogin"
 import { login } from "../services/Service"
+import { ToastAlerta } from "../utils/ToastAlerta"
 
 interface AuthContextProps {
   usuario: UsuarioLogin
@@ -30,7 +31,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     token: "",
   })
 
-  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [isLoading, setIsLoading] = useState(false)
 
   async function handleLogin(usuarioLogin: UsuarioLogin) {
     setIsLoading(true)
@@ -42,13 +43,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setUsuario,
       )
 
-      alert("Usuário logado com sucesso!")
+      ToastAlerta(
+        "Usuário foi autenticado com sucesso!",
+        "sucesso",
+      )
     } catch (erro) {
       console.error(erro)
-      alert("Usuário ou senha inválidos!")
-    }
 
-    setIsLoading(false)
+      ToastAlerta(
+        "Os dados do Usuário estão inconsistentes!",
+        "erro",
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   function handleLogout() {
